@@ -128,6 +128,19 @@ void cast256Init(Cast256Context* context, std::basic_string<uint8_t> key)
     }
 }
 
+std::basic_string<uint8_t> IV_Generator()
+{
+    std::basic_string<uint8_t> iv;
+    iv.resize(ENC_DEC_BLOCK_SIZE, 0);
+
+    for (auto& el : iv)
+    {
+        el = rand() % 26 + 97;//English
+    }
+
+    return iv;
+}
+
 std::basic_string<uint8_t> cast256EncryptBlock(Cast256Context* context, std::basic_string<uint8_t> input)
 {
     if (input.size() != 16)
@@ -214,24 +227,27 @@ std::basic_string<uint8_t> cast256DecryptBlock(Cast256Context* context, std::bas
     return output;
 }
 
-std::basic_string<uint8_t> ecb_encrypt(Cast256Context* context, std::basic_string<uint8_t> plaintext, uint8_t* key)
+std::basic_string<uint8_t> ecb_encrypt(Cast256Context* context, std::basic_string<uint8_t> plaintext)
 {
-    std::basic_string<uint8_t> ciphertext = plaintext;
+    std::basic_string<uint8_t> ciphertext;
+    ciphertext.reserve(plaintext.size());
 
-    for (size_t i = 0; i < ciphertext.size(); i += 16)
+    for (size_t i = 0; i < plaintext.size(); i += ENC_DEC_BLOCK_SIZE)
     {
-        ciphertext = cast256EncryptBlock(context, ciphertext.data());
+        ciphertext += cast256EncryptBlock(context, plaintext.data());
     }
 
     return ciphertext;
 }
 
-std::basic_string<uint8_t> ecb_decrypt(Cast256Context* context, std::basic_string<uint8_t> ciphertext, uint8_t* key)
+std::basic_string<uint8_t> ecb_decrypt(Cast256Context* context, std::basic_string<uint8_t> ciphertext)
 {
-    std::basic_string<uint8_t> plaintext = ciphertext;
-    for (int i = 0; i < plaintext.size(); i += 8)
+    std::basic_string<uint8_t> plaintext;
+    plaintext.reserve(ciphertext.size());
+
+    for (int i = 0; i < ciphertext.size(); i += ENC_DEC_BLOCK_SIZE)
     {
-        ciphertext = cast256DecryptBlock(context, &plaintext[i]);
+        plaintext += cast256DecryptBlock(context, &ciphertext[i]);
     }
 
     return plaintext;
@@ -243,19 +259,19 @@ std::basic_string<uint8_t> cbc_encrypt(Cast256Context* context, std::basic_strin
     std::basic_string<uint8_t> str_key;
     str_key.resize(16);
 
-    uint8_t prev_block[8];
-    std::copy(iv, iv + 8, prev_block);
+    uint8_t prev_block[ENC_DEC_BLOCK_SIZE];
+    std::copy(iv, iv + ENC_DEC_BLOCK_SIZE, prev_block);
 
-    for (size_t i = 0; i < ciphertext.size(); i += 8)
+    for (size_t i = 0; i < ciphertext.size(); i += ENC_DEC_BLOCK_SIZE)
     {
-        for (size_t j = 0; j < 8 && i + j < ciphertext.size(); ++j)
+        for (size_t j = 0; j < ENC_DEC_BLOCK_SIZE && i + j < ciphertext.size(); ++j)
         {
             ciphertext[i + j] ^= prev_block[j];
         }
 
         str_key = cast256EncryptBlock(context, &ciphertext[i]);
 
-        std::copy(&ciphertext[i], &ciphertext[i] + 8, prev_block);
+        std::copy(&ciphertext[i], &ciphertext[i] + ENC_DEC_BLOCK_SIZE, prev_block);
     }
 
     return ciphertext;
@@ -267,22 +283,22 @@ std::basic_string<uint8_t> cbc_decrypt(Cast256Context* context, std::basic_strin
     std::basic_string<uint8_t> str_key;
     str_key.resize(16);
 
-    uint8_t prev_ciphertext[8];
-    std::copy(iv, iv + 8, prev_ciphertext);
+    uint8_t prev_ciphertext[ENC_DEC_BLOCK_SIZE];
+    std::copy(iv, iv + ENC_DEC_BLOCK_SIZE, prev_ciphertext);
 
-    for (size_t i = 0; i < plaintext.size(); i += 8)
+    for (size_t i = 0; i < plaintext.size(); i += ENC_DEC_BLOCK_SIZE)
     {
-        uint8_t current_ciphertext_block[8];
-        std::copy(&ciphertext[i], &ciphertext[i] + 8, current_ciphertext_block);
+        uint8_t current_ciphertext_block[ENC_DEC_BLOCK_SIZE];
+        std::copy(&ciphertext[i], &ciphertext[i] + ENC_DEC_BLOCK_SIZE, current_ciphertext_block);
 
         str_key = cast256DecryptBlock(context, &plaintext[i]);
 
-        for (size_t j = 0; j < 8 && i + j < plaintext.size(); ++j)
+        for (size_t j = 0; j < ENC_DEC_BLOCK_SIZE && i + j < plaintext.size(); ++j)
         {
             plaintext[i + j] ^= prev_ciphertext[j];
         }
 
-        std::copy(current_ciphertext_block, current_ciphertext_block + 8, prev_ciphertext);
+        std::copy(current_ciphertext_block, current_ciphertext_block + ENC_DEC_BLOCK_SIZE, prev_ciphertext);
     }
 
     return plaintext;

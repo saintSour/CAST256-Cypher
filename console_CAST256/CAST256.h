@@ -3,6 +3,8 @@
 #include <vector>
 #include "CAST256_S_BOXES.h"
 
+#define ENC_DEC_BLOCK_SIZE 16
+
 #define S1(a, b) s1[(a >> (8 * b)) & 0xFF]
 #define S2(a, b) s2[(a >> (8 * b)) & 0xFF]
 #define S3(a, b) s3[(a >> (8 * b)) & 0xFF]
@@ -81,13 +83,15 @@ void Store32Bytes(uint32_t word, std::basic_string<uint8_t>::iterator iter_begin
 
 void cast256Init(Cast256Context* context, std::basic_string<uint8_t> key);
 
+std::basic_string<uint8_t> IV_Generator();
+
 std::basic_string<uint8_t> cast256EncryptBlock(Cast256Context* context, std::basic_string<uint8_t> input);
 
 std::basic_string<uint8_t> cast256DecryptBlock(Cast256Context* context, std::basic_string<uint8_t> input);
 
-std::basic_string<uint8_t> ecb_encrypt(Cast256Context* context, std::basic_string<uint8_t> plaintext, uint8_t* key);
+std::basic_string<uint8_t> ecb_encrypt(Cast256Context* context, std::basic_string<uint8_t> plaintext);
 
-std::basic_string<uint8_t> ecb_decrypt(Cast256Context* context, std::basic_string<uint8_t> ciphertext, uint8_t* key);
+std::basic_string<uint8_t> ecb_decrypt(Cast256Context* context, std::basic_string<uint8_t> ciphertext);
 
 std::basic_string<uint8_t> cbc_encrypt(Cast256Context* context, std::basic_string<uint8_t> plaintext, uint8_t* iv);
 

@@ -80,14 +80,11 @@ void Process(const std::string& input_path, const std::string& key, const std::s
     bs_string outer;
 
     bs_string iv;
-	iv.resize(16, 0);
+	
 
     if (cbc && encrypt)
     {
-        for (auto& el : iv)
-        {
-            el = rand() % 26 + 97;//English
-        }
+        iv = IV_Generator();
         std::ofstream IVfile("iv.txt");
         
         for (auto& el : iv)
@@ -101,7 +98,7 @@ void Process(const std::string& input_path, const std::string& key, const std::s
         iv.clear();
         for (char ch = 0; IVfile.get(ch); )
         {
-            iv += static_cast<uint8_t>(ch);
+            iv += static_cast<uint8_t>(ch);//ПОД ВОПРОСОМ
         }
 		IVfile.close();
     }
@@ -112,7 +109,7 @@ void Process(const std::string& input_path, const std::string& key, const std::s
 
         if (!cbc)
         {
-            outer = (encrypt) ? (ecb_encrypt(&context, bs_input, bs_output.data())) : (ecb_decrypt(&context, bs_input, bs_output.data()));
+            outer = (encrypt) ? (ecb_encrypt(&context, bs_input)) : (ecb_decrypt(&context, bs_input));
         }
         else
         {

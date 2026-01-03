@@ -126,14 +126,14 @@ namespace Cast256UnitTests
 		EXPECT_EQ(0, memcmp(bs_input.data(), bs_output.data(), 16));
 	}
 
-	TEST(cbc_encrypt, example)
+	TEST(ecb_encrypt, ecb_example)
 	{
 		Cast256Context context;
 		string key("KeyFor16BytesBlk");
 		bs_string bs_key(key.begin(), key.end());
 		cast256Init(&context, bs_key);
 
-		string input("1234567890ABCDEF"); // 16 chars
+		string input("1234567890ABCDEFGH"); // 18 chars
 		bs_string bs_input(input.begin(), input.end());
 
 		bs_string crypto;
@@ -141,18 +141,36 @@ namespace Cast256UnitTests
 		bs_string bs_output;
 		bs_output.resize(16);
 
-		bs_string iv;
-		iv.resize(8, 0);
+		crypto = ecb_encrypt(&context, bs_input);
 
-		for (auto& el : iv)
-		{
-			el = rand() % 26 + 97;//English
-		}
+		bs_output = ecb_decrypt(&context, crypto);
+
+		EXPECT_EQ(0, memcmp(bs_input.data(), bs_output.data(), bs_input.size()));
+	}
+
+	TEST(cbc_encrypt, cbc_example)
+	{
+		Cast256Context context;
+		string key("KeyFor16BytesBlk");
+		bs_string bs_key(key.begin(), key.end());
+		cast256Init(&context, bs_key);
+
+		string input("1234567890ABCDEFGH"); // 18 chars
+		bs_string bs_input(input.begin(), input.end());
+
+		const uint32_t input_size = input.size();
+
+		bs_string crypto;
+		crypto.resize(input_size);
+		bs_string bs_output;
+		bs_output.resize(input_size);
+
+		bs_string iv = IV_Generator();
 
 		crypto = cbc_encrypt(&context, bs_input, iv.data());
 
 		bs_output = cbc_decrypt(&context, crypto, iv.data());
 
-		EXPECT_EQ(0, memcmp(bs_input.data(), bs_output.data(), 16));
+		EXPECT_EQ(0, memcmp(bs_input.data(), bs_output.data(), input_size));
 	}
 }
