@@ -133,7 +133,7 @@ namespace Cast256UnitTests
 		bs_string bs_key(key.begin(), key.end());
 		cast256Init(&context, bs_key);
 
-		string input("1234567890ABCDEFGH"); // 18 chars
+		string input("1234567890ABCDEFGHasdasdwqeqsafsad"); // 34 chars
 		bs_string bs_input(input.begin(), input.end());
 
 		bs_string crypto;
@@ -165,7 +165,7 @@ namespace Cast256UnitTests
 		bs_string bs_output;
 		bs_output.resize(input_size);
 
-		bs_string iv = IV_Generator();
+		bs_string iv = IVGenerator();
 
 		crypto = cbc_encrypt(&context, bs_input, iv.data());
 

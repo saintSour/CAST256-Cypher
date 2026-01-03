@@ -84,7 +84,7 @@ void Process(const std::string& input_path, const std::string& key, const std::s
 
     if (cbc && encrypt)
     {
-        iv = IV_Generator();
+        iv = IVGenerator();
         std::ofstream IVfile("iv.txt");
         
         for (auto& el : iv)

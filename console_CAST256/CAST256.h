@@ -1,6 +1,8 @@
 #pragma once
 #include <iostream>
 #include <vector>
+#include <array>
+
 #include "CAST256_S_BOXES.h"
 
 #define ENC_DEC_BLOCK_SIZE 16
@@ -83,7 +85,9 @@ void Store32Bytes(uint32_t word, std::basic_string<uint8_t>::iterator iter_begin
 
 void cast256Init(Cast256Context* context, std::basic_string<uint8_t> key);
 
-std::basic_string<uint8_t> IV_Generator();
+std::basic_string<uint8_t> IVGenerator();
+
+void BlockAligment(std::basic_string<uint8_t>& block);
 
 std::basic_string<uint8_t> cast256EncryptBlock(Cast256Context* context, std::basic_string<uint8_t> input);
 
