@@ -1,0 +1,9 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="../UnitLib/UnitLib.vcxproj" Id="2cba6c3e-1004-4dd8-aefc-2d3d83b34550" />
+  <Project Path="../UnitTests/UnitTests.vcxproj" Id="5edad6f8-e448-497c-ab49-b1c931a9d78d" />
+  <Project Path="console_CAST256.vcxproj" Id="b0190cf3-9c93-4336-a6a5-e968ed67d267" />
+</Solution>

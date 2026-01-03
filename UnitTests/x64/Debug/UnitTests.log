@@ -1,0 +1,2 @@
+﻿  cast256_test.cpp
+D:\CodeProjects\CAST256\console_CAST256\Debug\console_CAST256.obj : fatal error LNK1112: тип компьютера модуля "x86" конфликтует с типом целевого компьютера "x64"
